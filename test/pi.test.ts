@@ -7,8 +7,15 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { currentDatePrompt } from "../src/index.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+test("currentDatePrompt formats an unambiguous date-only instruction without clock time", () => {
+  const prompt = currentDatePrompt(new Date(2026, 11, 19, 14, 36, 15));
+  assert.equal(prompt, "Today is Saturday, 19 December 2026. Use this as the current date; do not guess from training cutoffs.");
+  assert.doesNotMatch(prompt, /14:36/);
+});
 
 test("real Pi loads the package, discovers models, streams a tool round trip, and updates its footer", { timeout: 60_000 }, async () => {
   const work = await mkdtemp(join(tmpdir(), "pi-discrimen-test-"));
@@ -61,6 +68,10 @@ export default function(pi) {
     assert.match(answered.stdout, /Kia ora — fixture read successfully/);
     const requests = (await readFile(join(work, "requests.jsonl"), "utf8")).trim().split("\n").map((line) => JSON.parse(line));
     assert.equal(requests.length, 2);
+    const expectedDate = currentDatePrompt();
+    const systemPromptOf = (req: any) => JSON.stringify(req.messages.filter((message: any) => message.role === "system"));
+    assert.ok(systemPromptOf(requests[0]).includes(expectedDate), "system prompt should include current_date");
+    assert.equal(systemPromptOf(requests[1]), systemPromptOf(requests[0]), "date-only system prompt should stay stable across turns");
     for (const request of requests) {
       assert.equal(request.model, "default");
       assert.equal(request.stream, true);

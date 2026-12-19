@@ -8,6 +8,7 @@
       "discrimen"
     ],
     "hooks": [
+      "before_agent_start",
       "session_start",
       "model_select",
       "before_provider_request",

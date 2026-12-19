@@ -118,6 +118,12 @@ or another provider is selected. If a proxy strips these headers, it says
 model; it does not enumerate the whole expert panel. Stream failures after the
 headers arrive remain visible through Pi's normal error UI.
 
+On each run (`before_agent_start`), the extension also adds a date-only
+`current_date` system prompt section (e.g. `Today is Saturday, 19 December 2026.`)
+unless another extension has already set one. Omitting the clock time keeps the
+system prompt identical throughout the day so KV prefix caching and Discrimen
+session affinity stay intact.
+
 Context limits come from `context_length`; missing limits use a conservative
 32,768-token fallback. If no output limit is advertised, the client uses an
 8,192-token cap, limited to a quarter of the context window. Costs display as

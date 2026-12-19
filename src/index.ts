@@ -2,6 +2,17 @@ import { readStoredCredential, type ExtensionAPI, type ExtensionContext } from "
 import { createDiscrimenProvider, primeProvider, requestTimeoutMs } from "./provider.ts";
 import { displayText, PROVIDER } from "./router.ts";
 
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+export function currentDatePrompt(now: Date = new Date()): string {
+  return `Today is ${dateFormatter.format(now)}. Use this as the current date; do not guess from training cutoffs.`;
+}
+
 export function responseStatus(headers: Record<string, string>, selection: string, status: number): string {
   const normalized = Object.fromEntries(Object.entries(headers).map(([key, value]) => [key.toLowerCase(), value]));
   const model = normalized["x-llm-backend-model-name"] || normalized["x-llm-backend-model"];
@@ -23,6 +34,10 @@ export default async function discrimen(pi: ExtensionAPI) {
       ? `Discrimen · ${ctx.model.id === "default" ? "Auto" : displayText(ctx.model.id)}${suffix}`
       : undefined);
   };
+  pi.on("before_agent_start", (event) => {
+    event.systemPromptOptions.sections ??= {};
+    event.systemPromptOptions.sections.current_date ??= currentDatePrompt();
+  });
   pi.on("session_start", (_event, ctx) => {
     selectedStatus(ctx);
     if (startupError && ctx.hasUI) ctx.ui.notify(`Discrimen: ${startupError}`, "warning");
