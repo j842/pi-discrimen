@@ -20,17 +20,23 @@ test("stored credentials keep their router URL and take precedence over environm
 test("catalogue maps measured limits and capabilities; Auto leaves thinking to router", () => {
   const models = mapCatalogue({ data: [
     { id: "qwen", features: ["chat", "thinking", "vision", "tools"], context_length: 196_608, max_output_tokens: 12_000 },
-    { id: "default", features: ["chat", "thinking", "tools"], context_length: 262_144 },
+    { id: "deepseek", features: ["chat", "json", "tools", "vision"], thinking: true, context_length: 1_048_576 },
+    { id: "plain", features: ["chat", "tools"], thinking: false, context_length: 65_536 },
+    { id: "default", features: ["chat", "thinking", "tools"], thinking: true, context_length: 262_144 },
     { id: "embedding", features: ["embeddings"] },
     { id: "bad\nmodel" },
   ] }, "https://router.example/v1");
-  assert.deepEqual(models.map((model) => model.id), ["default", "qwen"]);
+  assert.deepEqual(models.map((model) => model.id), ["default", "deepseek", "plain", "qwen"]);
   assert.equal(models[0].reasoning, false);
   assert.equal(models[0].compat?.supportsReasoningEffort, false);
   assert.equal(models[0].contextWindow, 262_144);
-  assert.equal(models[1].maxTokens, 12_000);
   assert.equal(models[1].reasoning, true);
   assert.deepEqual(models[1].input, ["text", "image"]);
+  assert.equal(models[2].reasoning, false);
+  assert.deepEqual(models[2].input, ["text"]);
+  assert.equal(models[3].maxTokens, 12_000);
+  assert.equal(models[3].reasoning, true);
+  assert.deepEqual(models[3].input, ["text", "image"]);
 });
 
 test("missing limits use documented conservative defaults; duplicate models collapse", () => {

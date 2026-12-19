@@ -79,7 +79,9 @@ export function mapCatalogue(payload: unknown, baseUrl: string): RouterModel[] {
       provider: PROVIDER,
       baseUrl,
       // Automatic routes must omit reasoning_effort, including Pi's "none".
-      reasoning: !automatic && (flashNext || features.includes("thinking")),
+      // Discrimen publishes measured thinking as a top-level boolean on named
+      // models (not inside features); accept either spelling.
+      reasoning: !automatic && (flashNext || entry.thinking === true || features.includes("thinking")),
       thinkingLevelMap: flashNext
         ? { off: "none", minimal: "low", low: "low", medium: "medium", high: "high", xhigh: null, max: null }
         : { off: "none" },
