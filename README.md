@@ -184,6 +184,26 @@ A saved login takes precedence. Log out of Discrimen before changing connections
 using environment variables. Environment credentials remain usable after logout
 until you unset them.
 
+## Optional native web search and fetch
+
+`pi-discrimen` also bundles an optional, auto-activating extension
+(`./src/web-search.ts`) that registers native `web_search` (and, when supported,
+`web_fetch`) tools so Pi does not have to shell out through `bash`.
+
+It stays completely silent (registers no tools) unless one of these backends is
+present, checked in order:
+
+1. **Clabtree API over HTTP**: `CLABTREE_API_URL` and `CLABTREE_SERVICE_TOKEN`
+   (registers `web_search` and `web_fetch`).
+2. **SearXNG**: `SEARXNG_URL` (registers `web_search`).
+3. **Brave Search API**: `BRAVE_API_KEY` (registers `web_search`).
+4. **`z` CLI**: `z` on `PATH` with `~/.config/z/config.json` (or `Z_PROFILE` /
+   `PI_DISCRIMEN_Z_BIN`; registers `web_search` and `web_fetch`, defaulting
+   `web_search` to `--quality fast`).
+
+Disable it at any time with `PI_DISCRIMEN_WEB_SEARCH=off` or by toggling
+`./src/web-search.ts` off in `pi config`.
+
 ## Migrating from the misspelled package
 
 The initial prototype was published as `pi-discrimin`. Replace an npm

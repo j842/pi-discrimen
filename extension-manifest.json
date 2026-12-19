@@ -7,6 +7,10 @@
     "commands": [
       "discrimen"
     ],
+    "tools": [
+      "web_search",
+      "web_fetch"
+    ],
     "hooks": [
       "before_agent_start",
       "session_start",
